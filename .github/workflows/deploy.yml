@@ -1,0 +1,28 @@
+name: Pubblica su Firebase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - firebase.json
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pubblica su Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TIMESHEET_98D8E }}
+          projectId: ID-PROGETTO
+          channelId: live
