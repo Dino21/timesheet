@@ -70,8 +70,6 @@ td.num,th.num{text-align:right;white-space:nowrap}
   .grid2 .btn{padding:12px 8px}
   .actions .btn.primary#bSalva{width:100%;padding:14px}
   .filters{grid-template-columns:1fr}
-  #vistaMese th:nth-child(4),#vistaMese td:nth-child(4){display:none}
-  #vistaMese .diff{display:none}
   table.lista thead{display:none}
   table.lista tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
   table.lista td{border:0;padding:0}
@@ -128,7 +126,6 @@ td.arr{font-weight:700}
 .btn:disabled{opacity:.45;cursor:default}
 .timbro .live{font-size:1.6rem;font-weight:700;margin:2px 0}
 .badge{font-size:.72rem;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 8px;vertical-align:middle}
-.diff{font-size:.8rem;color:var(--muted);margin-left:4px}
 .versione{color:var(--muted);font-size:.8rem}
 .wrap>.versione{text-align:center;padding:4px 0 12px}
 .side .side-tit .versione{display:block;font-weight:400}
@@ -158,9 +155,10 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
   <a href="#inserimento" data-v="inserimento">✏️ Inserimento ore</a>
   <a href="#totali" data-v="totali">📊 Totale per lavoro</a>
   <a href="#mese" data-v="mese">📅 Ore mensili</a>
+  <a href="#esporta" data-v="esporta">📄 Esporta report</a>
   <a href="#elenco" data-v="elenco">📋 Registrazioni</a>
   <a href="#lavori" data-v="lavori">🧰 Lavori</a>
-  <a href="#dati" data-v="dati">💾 Dati e backup</a>
+  <a href="#dati" data-v="dati">💾 Backup</a>
   <a href="#account" data-v="account">👤 Account</a>
 </nav>
 <div class="velo hidden" id="velo"></div>
@@ -170,10 +168,11 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
     <div class="card timbro" data-timbro style="grid-column:1/-1;margin:0"></div>
     <button class="tile" type="button" data-go="inserimento"><div class="ico">✏️</div><b>Inserimento ore</b><span>Registra una giornata di lavoro</span></button>
     <button class="tile" type="button" data-go="totali"><div class="ico">📊</div><b>Totale per lavoro</b><span id="hTot">Ore per ogni lavoro</span></button>
-    <button class="tile" type="button" data-go="mese"><div class="ico">📅</div><b>Ore mensili</b><span id="hMese">Ore giorno per giorno, arrotondate</span></button>
+    <button class="tile" type="button" data-go="mese"><div class="ico">📅</div><b>Ore mensili</b><span>Ore giorno per giorno</span></button>
+    <button class="tile" type="button" data-go="esporta"><div class="ico">📄</div><b>Esporta report</b><span>PDF da stampare o CSV</span></button>
     <button class="tile" type="button" data-go="elenco"><div class="ico">📋</div><b>Registrazioni</b><span>Modifica o elimina</span></button>
     <button class="tile" type="button" data-go="lavori"><div class="ico">🧰</div><b>Lavori</b><span>Aggiungi, rinomina, archivia</span></button>
-    <button class="tile" type="button" data-go="dati"><div class="ico">💾</div><b>Dati e backup</b><span>PDF, CSV, backup</span></button>
+    <button class="tile" type="button" data-go="dati"><div class="ico">💾</div><b>Backup</b><span>Salva o ripristina i dati</span></button>
     <button class="tile" type="button" data-go="account"><div class="ico">👤</div><b>Account</b><span id="hAcc">Accesso e sincronizzazione</span></button>
   </div>
 
@@ -246,12 +245,12 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
           <input type="text" id="fOre" class="big" style="border:0;background:transparent;padding:0" value="8,00" inputmode="decimal" aria-label="Ore nel formato h,mm">
         </div>
         <div class="col">
-          <button class="btn" type="button" data-m="15">▲</button>
+          <button class="btn" type="button" data-m="30">▲</button>
           <span>minuti</span>
-          <button class="btn" type="button" data-m="-15">▼</button>
+          <button class="btn" type="button" data-m="-30">▼</button>
         </div>
       </div>
-      <input type="range" id="fSlider" min="0" max="960" step="15" value="480" aria-label="Ore con cursore">
+      <input type="range" id="fSlider" min="0" max="960" step="30" value="480" aria-label="Ore con cursore">
       <div class="chips" style="justify-content:center">
         <button class="chip" type="button" data-q="240">4,00</button>
         <button class="chip" type="button" data-q="360">6,00</button>
@@ -297,8 +296,31 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
       <input type="month" id="vmMese" aria-label="Mese">
       <button class="btn" type="button" id="vmNext" title="Mese successivo">›</button>
     </div>
-    <p class="muted" style="margin-top:0">Ogni giorno somma tutti i lavori e arrotonda alla mezz'ora più vicina (es. 6,10 → 6,00; 6,20 → 6,30; 6,15 → 6,30).</p>
     <div class="tablewrap" id="vistaMese"></div>
+  </div>
+
+  <!-- ESPORTA -->
+  <div class="card" data-vista="esporta">
+    <h2>Esporta report</h2>
+    <div class="row">
+      <div>
+        <label for="exMese">Mese</label>
+        <div class="stepper">
+          <button class="btn" type="button" id="exPrev" title="Mese precedente">‹</button>
+          <input type="month" id="exMese">
+          <button class="btn" type="button" id="exNext" title="Mese successivo">›</button>
+        </div>
+        <label style="margin-top:8px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="exTutto"> Tutto il periodo</label>
+      </div>
+      <div>
+        <label for="exLavoro">Lavori</label>
+        <select id="exLavoro"></select>
+      </div>
+    </div>
+    <div class="actions grid2">
+      <button class="btn primary" type="button" id="bPdf">PDF da stampare</button>
+      <button class="btn" type="button" id="bCsv">CSV (Excel)</button>
+    </div>
   </div>
 
   <!-- ELENCO -->
@@ -330,29 +352,7 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
     <div id="elencoLavori"></div>
   </div>
 
-  <!-- DATI -->
-  <div class="card" data-vista="dati">
-    <h2>Esporta report</h2>
-    <div class="row">
-      <div>
-        <label for="exMese">Mese</label>
-        <div class="stepper">
-          <button class="btn" type="button" id="exPrev" title="Mese precedente">‹</button>
-          <input type="month" id="exMese">
-          <button class="btn" type="button" id="exNext" title="Mese successivo">›</button>
-        </div>
-        <label style="margin-top:8px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="exTutto"> Tutto il periodo</label>
-      </div>
-      <div>
-        <label for="exLavoro">Lavori</label>
-        <select id="exLavoro"></select>
-      </div>
-    </div>
-    <div class="actions grid2">
-      <button class="btn primary" type="button" id="bPdf">PDF da stampare</button>
-      <button class="btn" type="button" id="bCsv">CSV (Excel)</button>
-    </div>
-  </div>
+  <!-- BACKUP -->
   <div class="card" data-vista="dati">
     <h2>Backup</h2>
     <p class="muted" style="margin-top:0">I dati restano salvati in questo browser. Esporta un backup ogni tanto: se cancelli i dati del browser o apri il file da un altro browser, non li ritrovi.</p>
@@ -397,7 +397,7 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
 
 <script>
 // Versione: aa.mm.gg per la prima modifica del giorno, poi aa.mm.gga, aa.mm.ggb... per le successive dello stesso giorno.
-const VERSIONE='26.12.27a';
+const VERSIONE='26.12.27d';
 document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Versione '+VERSIONE; });
 (function(){
   // le chiavi diventano per account (…​.<uid>) quando si apre la sessione
@@ -420,6 +420,10 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   const pad = n => String(n).padStart(2,'0');
   function oggi(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
   function hm(min){ const s=min<0?'-':''; min=Math.abs(Math.round(min)); return s+Math.floor(min/60)+','+pad(min%60); }
+  // Le ore si arrotondano alla mezz'ora più vicina quando si salva una registrazione (15 minuti esatti per eccesso).
+  const arr30 = min => Math.round(min/30)*30;
+  // Ore di una registrazione. Quelle salvate prima della 26.12.27c hanno i minuti esatti: si arrotondano in lettura, senza toccare il dato.
+  const ore = r => arr30(r.minuti);
   function dec(min){ return (min/60).toFixed(2).replace('.',','); }
   function t2m(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
   function m2t(m){ m=((m%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); }
@@ -444,7 +448,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     d-=Number($('fPausa').value)||0;
     return d;
   }
-  function durataCorrente(){ return modo==='orari' ? durataOrari() : parseHM($('fOre').value); }
+  function durataCorrente(){ const d=modo==='orari' ? durataOrari() : parseHM($('fOre').value); return d===null ? null : arr30(d); }
   function aggiornaPreview(){
     const d=durataCorrente();
     $('preview').innerHTML = (d===null||d<0) ? '—' : hm(d)+' <small>ore ('+dec(d)+' decimali)</small>';
@@ -461,7 +465,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   }
   $('mOrari').onclick=()=>setModo('orari');
   $('mOre').onclick=()=>{
-    if(modo==='orari'){ const d=durataOrari(); if(d!==null&&d>=0) setOre(d); }
+    if(modo==='orari'){ const d=durataOrari(); if(d!==null&&d>=0) setOre(arr30(d)); }
     setModo('ore');
   };
 
@@ -488,12 +492,12 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>setOre(oreCorr()+60*Number(b.dataset.h)));
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
     const c=oreCorr(), s=Number(b.dataset.m);
-    setOre(s>0 ? Math.floor(c/15)*15+15 : Math.ceil(c/15)*15-15);
+    setOre(s>0 ? Math.floor(c/30)*30+30 : Math.ceil(c/30)*30-30);
   });
   document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>setOre(Number(b.dataset.q)));
   $('fSlider').addEventListener('input',e=>setOre(Number(e.target.value)));
   $('fOre').addEventListener('input',()=>{ const v=parseHM($('fOre').value); if(v!==null) $('fSlider').value=Math.min(v,960); aggiornaPreview(); });
-  $('fOre').addEventListener('blur',()=>{ const v=parseHM($('fOre').value); if(v!==null) $('fOre').value=hm(v); });
+  $('fOre').addEventListener('blur',()=>{ const v=parseHM($('fOre').value); if(v!==null) setOre(arr30(v)); });
 
   // ---------- data ----------
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
@@ -509,7 +513,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     if(!lavoro) return mostra('Scegli il lavoro (puoi aggiungerne in "Lavori").');
     const min=durataCorrente();
     if(min===null) return mostra(modo==='ore'?'Scrivi le ore nel formato h,mm (es. 7,30).':'Indica inizio e fine.');
-    if(min<=0) return mostra('La durata deve essere maggiore di zero.');
+    if(min<=0) return mostra('La durata deve essere di almeno 15 minuti.');
     const rec={ id: editId || (Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
       data, lavoro, minuti:min, note:$('fNote').value.trim(), modo };
     if(modo==='orari'){ rec.inizio=$('fInizio').value; rec.fine=$('fFine').value; rec.pausa=Number($('fPausa').value)||0; }
@@ -528,14 +532,14 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     editId=id;
     $('fData').value=r.data; riempiSelectLavoro(r.lavoro); $('fNote').value=r.note||'';
     if(r.modo==='orari'){ $('fInizio').value=r.inizio; $('fFine').value=r.fine; $('fPausa').value=r.pausa||0; setModo('orari'); }
-    else { setOre(r.minuti); setModo('ore'); }
+    else { setOre(ore(r)); setModo('ore'); }
     $('formTitle').textContent='Modifica registrazione'; $('bSalva').textContent='Salva modifica';
     $('bAnnulla').classList.remove('hidden');
     vai('inserimento');
   }
   function elimina(id){
     const r=dati.find(x=>x.id===id); if(!r) return;
-    if(!confirm('Eliminare la registrazione del '+dataIt(r.data)+' ('+r.lavoro+', '+hm(r.minuti)+')?')) return;
+    if(!confirm('Eliminare la registrazione del '+dataIt(r.data)+' ('+r.lavoro+', '+hm(ore(r))+')?')) return;
     dati=dati.filter(x=>x.id!==id); salvaStore(); render();
   }
 
@@ -574,7 +578,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     // totali
     const righe=dati.filter(nelPeriodo);
     const tot={}; let g=0, giorni={};
-    righe.forEach(r=>{ tot[r.lavoro]=(tot[r.lavoro]||0)+r.minuti; g+=r.minuti; giorni[r.lavoro]=giorni[r.lavoro]||new Set(); giorni[r.lavoro].add(r.data); });
+    righe.forEach(r=>{ tot[r.lavoro]=(tot[r.lavoro]||0)+ore(r); g+=ore(r); giorni[r.lavoro]=giorni[r.lavoro]||new Set(); giorni[r.lavoro].add(r.data); });
     const ord=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
     const max=ord.length?ord[0][1]:1;
     $('totali').innerHTML = ord.length ? (
@@ -589,7 +593,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     $('elenco').innerHTML = el.length ? el.map(r=>
       '<tr><td style="white-space:nowrap">'+dataIt(r.data)+'</td><td>'+esc(r.lavoro)+(r.note?'<div class="muted">'+esc(r.note)+'</div>':'')+'</td>'+
       '<td class="muted" style="white-space:nowrap">'+(r.modo==='orari'?r.inizio+'–'+r.fine+(r.pausa?' (−'+r.pausa+'′)':''):'—')+'</td>'+
-      '<td class="num"><b>'+hm(r.minuti)+'</b></td>'+
+      '<td class="num"><b>'+hm(ore(r))+'</b></td>'+
       '<td class="num"><button class="btn sm" data-e="'+r.id+'">Modifica</button> <button class="btn sm danger" data-x="'+r.id+'">Elimina</button></td></tr>'
     ).join('') : '<tr><td colspan="5" class="muted">Nessuna registrazione.</td></tr>';
     $('elenco').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>modifica(b.dataset.e));
@@ -601,35 +605,30 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   $('bTutto').onclick=()=>{ $('fMese').value=''; render(); };
 
   // ---------- vista mensile ----------
-  // arrotonda al multiplo di 30 minuti più vicino (a metà, cioè 15 min, arrotonda per eccesso)
-  const arr30 = min => Math.round(min/30)*30;
-  // tutti i giorni del mese m (AAAA-MM) con minuti registrati (v) e arrotondati (a)
+  // tutti i giorni del mese m (AAAA-MM) con i minuti lavorati (v)
   function giorniMese(m, righe){
     const [y,mo]=m.split('-').map(Number), n=new Date(y,mo,0).getDate(), pg={};
-    righe.forEach(r=>{ if(r.data.startsWith(m)) pg[r.data]=(pg[r.data]||0)+r.minuti; });
-    const out=[]; for(let d=1; d<=n; d++){ const iso=m+'-'+pad(d), v=pg[iso]||0; out.push({iso,v,a:arr30(v)}); }
+    righe.forEach(r=>{ if(r.data.startsWith(m)) pg[r.data]=(pg[r.data]||0)+ore(r); });
+    const out=[]; for(let d=1; d<=n; d++){ const iso=m+'-'+pad(d), v=pg[iso]||0; out.push({iso,v}); }
     return out;
+  }
+  // orari di un giorno, uno per registrazione; le ore inserite senza orario compaiono solo se il giorno ha anche orari
+  function orariGiorno(iso, righe){
+    const g=righe.filter(r=>r.data===iso), o=g.filter(r=>r.modo==='orari').sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||''));
+    if(!o.length) return [];
+    const altre=g.reduce((s,r)=>s+(r.modo==='orari'?0:ore(r)),0);
+    return o.map(r=>r.inizio+'–'+r.fine+(r.pausa?' (pausa '+r.pausa+'′)':'')).concat(altre?['+ '+hm(altre)+' senza orario']:[]);
   }
   function renderMese(){
     const m=$('vmMese').value; if(!m){ $('vistaMese').innerHTML=''; return; }
-    const [y,mo]=m.split('-').map(Number);
-    const nGiorni=new Date(y,mo,0).getDate();
-    const perGiorno={};
-    dati.forEach(r=>{ if(r.data.startsWith(m)) perGiorno[r.data]=(perGiorno[r.data]||0)+r.minuti; });
-    let totR=0, totA=0, lav=0, rows='';
-    for(let d=1; d<=nGiorni; d++){
-      const iso=m+'-'+pad(d), v=perGiorno[iso]||0, a=arr30(v);
-      const dow=new Date(iso+'T12:00').getDay();
-      totR+=v; totA+=a; if(v>0) lav++;
-      const delta=a-v;
-      rows+='<tr class="'+(v?'':'vuoto ')+(dow===0?'festivo':'')+'"><td style="white-space:nowrap">'+dataIt(iso)+'</td>'+
-        '<td class="num">'+(v?hm(v):'—')+'</td>'+
-        '<td class="num arr">'+(v?hm(a)+(delta?'<span class="diff">('+(delta>0?'+':'−')+Math.abs(delta)+'′)</span>':''):'—')+'</td>'+
-        '<td class="num">'+(v?dec(a):'')+'</td></tr>';
-    }
-    $('vistaMese').innerHTML='<table><thead><tr><th>Giorno</th><th class="num">Ore registrate</th><th class="num">Ore arrotondate</th><th class="num">Decimali</th></tr></thead><tbody>'+rows+
-      '</tbody></table><div class="grand"><span>Totale '+new Date(m+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'})+' ('+lav+' giorni)</span><span>'+hm(totA)+' ore ('+dec(totA)+')</span></div>'+
-      '<div class="muted" style="text-align:right">Ore registrate senza arrotondamento: '+hm(totR)+'</div>';
+    let tot=0, lav=0, rows='';
+    giorniMese(m,dati).forEach(({iso,v})=>{
+      tot+=v; if(v>0) lav++;
+      rows+='<tr class="'+(v?'':'vuoto ')+(new Date(iso+'T12:00').getDay()===0?'festivo':'')+'"><td style="white-space:nowrap">'+dataIt(iso)+orariGiorno(iso,dati).map(t=>'<div class="muted">'+esc(t)+'</div>').join('')+'</td>'+
+        '<td class="num arr">'+(v?hm(v):'—')+'</td></tr>';
+    });
+    $('vistaMese').innerHTML='<table><thead><tr><th>Giorno</th><th class="num">Ore</th></tr></thead><tbody>'+rows+
+      '</tbody></table><div class="grand"><span>Totale '+new Date(m+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'})+' ('+lav+' giorni)</span><span>'+hm(tot)+' ore</span></div>';
   }
   function spostaMese(n){
     const [y,mo]=($('vmMese').value||oggi().slice(0,7)).split('-').map(Number);
@@ -646,7 +645,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     a.download=nome; document.body.appendChild(a); a.click();
     setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
   }
-  // opzioni di esportazione (sezione Dati)
+  // opzioni di esportazione (sezione Esporta report)
   function opzExport(){ const v=$('exLavoro').value; return { m:$('exMese').value, fl:(v==='*'?'':v), sep:v==='*' }; }
   function righeExport(){ const {m,fl}=opzExport(); return dati.filter(r=>(!m||r.data.startsWith(m)) && (!fl||r.lavoro===fl)); }
   function nomeExport(ext){ const {m,fl,sep}=opzExport(); return 'timesheet-'+(m||'tutto')+(sep?'-per-lavoro':fl?'-'+fl.replace(/[^\w-]+/g,'_'):'')+'.'+ext; }
@@ -660,17 +659,17 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
       if(m){ const pres=new Set(righe.map(r=>r.data)); giorniMese(m,[]).forEach(x=>{ if(!pres.has(x.iso)) righe.push({data:x.iso,vuoto:true}); }); }
       return righe.sort((a,b)=>a.data.localeCompare(b.data)||(a.inizio||'').localeCompare(b.inizio||''));
     }
-    const riga=r=>r.vuoto?dt(r.data)+';;;;;;;':[dt(r.data),q(r.lavoro),r.inizio||'',r.fine||'',r.pausa||'',hm(r.minuti),dec(r.minuti),q(r.note)].join(';');
+    const riga=r=>r.vuoto?dt(r.data)+';;;;;;;':[dt(r.data),q(r.lavoro),r.inizio||'',r.fine||'',r.pausa||'',hm(ore(r)),dec(ore(r)),q(r.note)].join(';');
     let csv=['Data;Lavoro;Inizio;Fine;Pausa (min);Ore (h,mm);Ore decimali;Note'];
     if(sep){
       const L=[...new Set(tutte.map(r=>r.lavoro))].sort((a,b)=>a.localeCompare(b,'it'));
-      L.forEach((l,i)=>{ const rr=tutte.filter(r=>r.lavoro===l), t=rr.reduce((s,r)=>s+r.minuti,0);
+      L.forEach((l,i)=>{ const rr=tutte.filter(r=>r.lavoro===l), t=rr.reduce((s,r)=>s+ore(r),0);
         if(i) csv.push('');
         csv.push(';'+q(l)+';;;;;;');
         csv=csv.concat(completa(rr).map(riga));
         csv.push('Totale;'+q(l)+';;;;'+hm(t)+';'+dec(t)+';'); });
     } else {
-      const t=tutte.reduce((s,r)=>s+r.minuti,0);
+      const t=tutte.reduce((s,r)=>s+ore(r),0);
       csv=csv.concat(completa(tutte).map(riga));
       csv.push('Totale;'+(fl?q(fl):'')+';;;;'+hm(t)+';'+dec(t)+';');
     }
@@ -730,8 +729,10 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     const fascia=(yy,h)=>ops.push('0.93 0.95 1 rg '+M+' '+yy.toFixed(2)+' '+(PW-2*M)+' '+h+' re f');
 
     // colonne: {t:titolo, w:larghezza, a:'r' per destra}
+    const RIGA=11;
     function tabella(col, righe, opz){
-      const fs=9.5, rh=17;
+      // il valore di una cella può essere un elenco di righe di testo; opz.rh è l'altezza della riga
+      const fs=9.5, rh=(opz&&opz.rh)||17, hr=r=>rh+RIGA*(Math.max(1,...r.v.map(v=>Array.isArray(v)?v.length:1))-1);
       const intest=()=>{
         fascia(y-rh+4,rh); let x=M+4;
         col.forEach(c=>{ testo(c.t, c.a==='r'?x+c.w-8:x, y-rh+9, 8.5, true, c.a); x+=c.w; });
@@ -739,11 +740,12 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
       };
       intest();
       righe.forEach(r=>{
-        if(y-rh<M+30){ nuovaPagina(); intest(); }
+        const h=hr(r);
+        if(y-h<M+30){ nuovaPagina(); intest(); }
         let x=M+4;
-        col.forEach((c,i)=>{ const s=taglia(r.v[i],c.w-12,fs,r.b||c.b);
-          testo(s, c.a==='r'?x+c.w-8:x, y-rh+6, fs, r.b||c.b, c.a, c.g&&!r.b); x+=c.w; });
-        y-=rh; linea(y+1,0.4,0.85);
+        col.forEach((c,i)=>{ [].concat(r.v[i]).forEach((t,k)=>{ const s=taglia(t,c.w-12,fs,r.b||c.b);
+          testo(s, c.a==='r'?x+c.w-8:x, y-rh+6-k*RIGA, fs, r.b||c.b, c.a, c.g&&!r.b); }); x+=c.w; });
+        y-=h; linea(y+1,0.4,0.85);
       });
       if(opz&&opz.totale){
         if(y-rh<M+30){ nuovaPagina(); }
@@ -761,12 +763,18 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
       testo(taglia(titolo,W,18,true), M, y-18, 18, true); y-=30;
       testo('Periodo: '+new Date(mm+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'}), M, y-10, 10.5, false); y-=16;
       testo('Generato il '+new Date().toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}), M, y-10, 9, false, null, true); y-=28;
-      const gm=giorniMese(mm, righe); let tA=0, tR=0, nL=0;
-      gm.forEach(x=>{ tA+=x.a; tR+=x.v; if(x.v) nL++; });
-      testo('Ore giornaliere (arrotondate alla mezz\'ora)', M, y-12, 13, true); y-=22;
-      tabella([{t:'Giorno',w:W-300},{t:'Ore registrate',w:100,a:'r',g:true},{t:'Ore arrotondate',w:100,a:'r',b:true},{t:'Decimali',w:100,a:'r'}],
-        gm.map(x=>({v:[dataIt(x.iso), x.v?hm(x.v):'-', x.v?hm(x.a):'-', x.v?dec(x.a):'']})),
-        {totale:['Totale ('+nL+' giorni)', hm(tR), hm(tA), dec(tA)]});
+      const gm=giorniMese(mm, righe); let tot=0, nL=0;
+      gm.forEach(x=>{ tot+=x.v; if(x.v) nL++; });
+      testo('Ore giornaliere', M, y-12, 13, true); y-=22;
+      const wO=W-169;
+      // più orari nello stesso giorno: affiancati finché c'è spazio, poi a capo
+      const orari=gm.map(x=>{ const out=[]; orariGiorno(x.iso, righe).forEach(t=>{ const u=out.length?out[out.length-1]+', '+t:t;
+        if(out.length && larg(u,9.5,false)<=wO-12) out[out.length-1]=u; else out.push(t); }); return out.length?out:['-']; });
+      // righe un po' più basse se serve per far stare il mese in una pagina
+      const extra=orari.reduce((s,o)=>s+(o.length-1)*RIGA,0), rh=Math.max(13,Math.min(17,(y-M-31-extra)/(gm.length+2)));
+      tabella([{t:'Giorno',w:95},{t:'Orari',w:wO},{t:'Ore',w:70,a:'r',b:true}],
+        gm.map((x,i)=>({v:[dataIt(x.iso), orari[i], x.v?hm(x.v):'-']})),
+        {rh, totale:['Totale','('+nL+' giorni)', hm(tot)]});
     }
     // il mese scelto, oppure una pagina per ogni mese con registrazioni (tutto il periodo)
     function blocco(righe, titolo){
@@ -832,7 +840,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
       if(!confirm('Annullare l\'entrata delle '+t.inizio+'?')) return;
       localStorage.removeItem(KEY_T);
     } else if(az==='uscita' && t){
-      const fine=adesso(); let min=t2m(fine)-t2m(t.inizio); if(min<=0) min+=1440;
+      const fine=adesso(); let min=t2m(fine)-t2m(t.inizio); if(min<=0) min+=1440; min=arr30(min);
       if(t.ts && Date.now()-t.ts>16*3600e3 && !confirm('L\'entrata è delle '+t.inizio+' del '+dataIt(t.data)+'. Registrare comunque l\'uscita adesso ('+fine+')?')) return;
       dati.push({ id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), data:t.data, lavoro:t.lavoro, minuti:min, note:'', modo:'orari', inizio:t.inizio, fine, pausa:0 });
       salvaStore(); localStorage.removeItem(KEY_T);
@@ -849,13 +857,13 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   let lavInModifica=null;
   function msgLav(t,ok){ const el=$('msgLavori'); el.textContent=t||''; el.className='msg'+(ok?' ok':''); }
   function renderLavori(){
-    const ore={}, n={};
-    dati.forEach(r=>{ ore[r.lavoro]=(ore[r.lavoro]||0)+r.minuti; n[r.lavoro]=(n[r.lavoro]||0)+1; });
+    const tot={}, n={};
+    dati.forEach(r=>{ tot[r.lavoro]=(tot[r.lavoro]||0)+ore(r); n[r.lavoro]=(n[r.lavoro]||0)+1; });
     const list=anag.slice().sort((a,b)=>(b.attivo-a.attivo)||ordIt(a.nome,b.nome));
     $('elencoLavori').innerHTML = list.length ? list.map((l,i)=>{
       const id=esc(l.nome);
       if(lavInModifica===l.nome) return '<div class="lav"><input type="text" id="rinNome" value="'+id+'"><button class="btn primary sm" data-rs="'+id+'">Salva</button><button class="btn sm" data-ra="1">Annulla</button></div>';
-      return '<div class="lav'+(l.attivo?'':' arch')+'">'+(l.attivo?'<button class="star'+(l.pred?' on':'')+'" data-pr="'+id+'" title="'+(l.pred?'Lavoro predefinito':'Imposta come predefinito')+'">'+(l.pred?'★':'☆')+'</button>':'')+'<div class="nome">'+id+(l.pred?' <span class="badge">predefinito</span>':'')+'<small>'+(n[l.nome]?n[l.nome]+' registrazioni · '+hm(ore[l.nome])+' ore':'nessuna registrazione')+(l.attivo?'':' · archiviato')+'</small></div>'+
+      return '<div class="lav'+(l.attivo?'':' arch')+'">'+(l.attivo?'<button class="star'+(l.pred?' on':'')+'" data-pr="'+id+'" title="'+(l.pred?'Lavoro predefinito':'Imposta come predefinito')+'">'+(l.pred?'★':'☆')+'</button>':'')+'<div class="nome">'+id+(l.pred?' <span class="badge">predefinito</span>':'')+'<small>'+(n[l.nome]?n[l.nome]+' registrazioni · '+hm(tot[l.nome])+' ore':'nessuna registrazione')+(l.attivo?'':' · archiviato')+'</small></div>'+
         '<button class="btn sm" data-rn="'+id+'">Rinomina</button>'+
         '<button class="btn sm" data-ar="'+id+'">'+(l.attivo?'Archivia':'Riattiva')+'</button>'+
         (n[l.nome]?'':'<button class="btn sm danger" data-del="'+id+'">Elimina</button>')+'</div>';
@@ -1199,7 +1207,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   }
 
   // ---------- navigazione ----------
-  const VISTE={home:'',inserimento:'Inserimento ore',totali:'Totale per lavoro',mese:'Ore mensili',elenco:'Registrazioni',lavori:'Lavori',dati:'Dati e backup',account:'Account'};
+  const VISTE={home:'',inserimento:'Inserimento ore',totali:'Totale per lavoro',mese:'Ore mensili',esporta:'Esporta report',elenco:'Registrazioni',lavori:'Lavori',dati:'Backup',account:'Account'};
   function mostraVista(v){
     if(!(v in VISTE)) v='home';
     document.querySelectorAll('[data-vista]').forEach(el=>el.classList.toggle('hidden',el.dataset.vista!==v));
@@ -1216,11 +1224,9 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>vai(b.dataset.go));
   window.addEventListener('hashchange',()=>mostraVista(location.hash.slice(1)));
   function aggiornaHome(){
-    const m=oggi().slice(0,7); let t=0, ta=0;
-    dati.forEach(r=>{ if(r.data.startsWith(m)) t+=r.minuti; });
-    giorniMese(m,dati).forEach(x=>ta+=x.a);
+    const m=oggi().slice(0,7); let t=0;
+    dati.forEach(r=>{ if(r.data.startsWith(m)) t+=ore(r); });
     $('hTot').textContent='Questo mese: '+hm(t)+' ore';
-    $('hMese').textContent='Questo mese, arrotondate: '+hm(ta)+' ore';
   }
 
   // ---------- avvio ----------
