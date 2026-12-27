@@ -24,5 +24,5 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TIMESHEET_98D8E }}
-          projectId: ID-PROGETTO
+          projectId: timesheet-98d8e
           channelId: live
