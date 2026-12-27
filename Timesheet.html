@@ -968,10 +968,35 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
         // cambiato solo sul server (oppure cancellato qui ma modificato altrove: si tiene)
         if(s===undefined) delete B[id]; else { B[id]=s; out[id]=S[id]; }
         mod=true;
-      } else if(l!==undefined) out[id]=L[id];   // modifica locale: la invia spingi()
+      } else if(l!==undefined){
+        // modificato sia qui sia sul server (o mai sincronizzato su questo dispositivo)
+        let v=L[id];
+        if(c==='m' && s!==undefined){
+          if(id==='lavori') v={lista:unisciLavori(L[id].lista, S[id].lista, b!==undefined ? (JSON.parse(b).lista||[]) : [])};
+          else if(id==='timbro' && !(L[id] && L[id].t)) v=S[id];
+        }
+        out[id]=v;
+        const cv=canon(v);
+        if(cv===s) B[id]=s;          // coincide con il server: niente da inviare
+        if(cv!==l) mod=true;         // va aggiornato anche in locale
+      }
     });
     if(mod) applica(c,out);
     salvaBase();
+  }
+
+  // unione dei lavori nome per nome, così nessun dispositivo cancella quelli aggiunti altrove
+  function unisciLavori(Ll, Sl, Bl){
+    const mappa=a=>new Map((Array.isArray(a)?a:[]).map(x=>[x.nome,x]));
+    const ML=mappa(Ll), MS=mappa(Sl), MB=mappa(Bl), out=[];
+    [...ML.keys(), ...[...MS.keys()].filter(n=>!ML.has(n))].forEach(n=>{
+      const l=ML.get(n), s=MS.get(n), b=MB.get(n);
+      const cl=l&&canon(l), cs=s&&canon(s), cb=b&&canon(b);
+      const v = cl===cs ? l : cl===cb ? s : cs===cb ? l : (l||s);
+      if(v) out.push(Object.assign({}, v));
+    });
+    let pred=false; out.forEach(x=>{ if(x.pred){ if(pred) delete x.pred; pred=true; } });
+    return out;
   }
 
   // invia al server le differenze tra locale e ultimo stato concordato
