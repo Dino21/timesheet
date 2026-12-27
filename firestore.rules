@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function loggato() { return request.auth != null; }
+    // Amministratore (email verificata)
+    function admin() {
+      return loggato() && request.auth.token.email == 'dinik21@gmail.com'
+             && request.auth.token.email_verified == true;
+    }
+    function approvato() {
+      return loggato() && get(/databases/$(database)/documents/account/$(request.auth.uid)).data.stato == 'ok';
+    }
+    // Richieste di accesso: ognuno crea la propria "in attesa", solo l'admin approva o blocca
+    match /account/{uid} {
+      allow get: if loggato() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create: if loggato() && request.auth.uid == uid
+                    && (request.resource.data.stato == 'attesa' || admin());
+      allow update, delete: if admin();
+    }
+    // Dati: ognuno legge e scrive solo i propri, e solo se approvato
+    match /utenti/{uid}/{documento=**} {
+      allow read, write: if loggato() && request.auth.uid == uid && (approvato() || admin());
+    }
+  }
+}
