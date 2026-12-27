@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timesheet</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%232563eb%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2219%22 fill=%22%23fff%22/%3E%3Cpath d=%22M32 20v12l8 6%22 fill=%22none%22 stroke=%22%232563eb%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
 <style>
 :root{
   --bg:#f4f5f7; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e3e6eb;
@@ -324,7 +326,7 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
       <button class="btn primary" type="button" id="bAggLavoro" style="min-width:90px">Aggiungi</button>
     </div>
     <div class="msg" id="msgLavori"></div>
-    <p class="muted" style="margin:0">Tocca la stella ☆ per scegliere il lavoro predefinito: sarà già selezionato quando inserisci le ore.</p>
+    <p class="muted" style="margin:0">Tocca la stella ☆ per scegliere il lavoro predefinito: sarà già selezionato quando inserisci le ore e quando esporti il report.</p>
     <div id="elencoLavori"></div>
   </div>
 
@@ -395,7 +397,7 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
 
 <script>
 // Versione: aa.mm.gg per la prima modifica del giorno, poi aa.mm.gga, aa.mm.ggb... per le successive dello stesso giorno.
-const VERSIONE='26.12.27';
+const VERSIONE='26.12.27a';
 document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Versione '+VERSIONE; });
 (function(){
   // le chiavi diventano per account (…​.<uid>) quando si apre la sessione
@@ -548,6 +550,8 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     sel.innerHTML='<option value="">'+(A.length?'Scegli il lavoro…':'Nessun lavoro: aggiungilo in "Lavori"')+'</option>'+A.map(l=>'<option value="'+esc(l)+'">'+esc(l)+'</option>').join('');
     sel.value=A.includes(cur)?cur:'';
   }
+  let exScelto=false;   // true quando l'utente ha scelto a mano il lavoro del report
+  $('exLavoro').addEventListener('change',()=>{ exScelto=true; });
   function nelPeriodo(r){ const m=$('fMese').value; return !m || r.data.startsWith(m); }
 
   function render(){
@@ -562,7 +566,8 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     const m=$('fMese').value;
     const periodo = m ? new Date(m+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'}) : 'tutto il periodo';
     $('periodoLabel').textContent='Periodo: '+periodo;
-    const ex=$('exLavoro'), exCur=ex.value||'';
+    // finché non si sceglie a mano, il report parte dal lavoro predefinito
+    const ex=$('exLavoro'), exCur=exScelto?ex.value:predefinito();
     ex.innerHTML='<option value="">Tutti i lavori insieme</option><option value="*">Tutti, separati per lavoro</option>'+L.map(l=>'<option value="'+esc(l)+'">Solo '+esc(l)+'</option>').join('');
     ex.value=[...ex.options].some(o=>o.value===exCur)?exCur:'';
 
@@ -748,54 +753,29 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
       }
     }
 
-    const {m, fl, sep}=opzExport();
-    const periodo = m ? new Date(m+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'}) : 'tutto il periodo';
-    const tutte=righeExport().sort((a,b)=>a.data.localeCompare(b.data)||(a.inizio||'').localeCompare(b.inizio||''));
-    const W=PW-2*M;
+    const {m, fl, sep}=opzExport(), tutte=righeExport(), W=PW-2*M;
 
-    function blocco(righe, titolo, conTotLavori){
+    // una pagina con l'elenco dei giorni del mese mm
+    function paginaMese(mm, righe, titolo){
       nuovaPagina();
-      testo(titolo, M, y-18, 18, true); y-=30;
-      testo('Periodo: '+periodo, M, y-10, 10.5, false); y-=16;
+      testo(taglia(titolo,W,18,true), M, y-18, 18, true); y-=30;
+      testo('Periodo: '+new Date(mm+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'}), M, y-10, 10.5, false); y-=16;
       testo('Generato il '+new Date().toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}), M, y-10, 9, false, null, true); y-=28;
-      const tot={}, gg={}; let g=0;
-      righe.forEach(r=>{ tot[r.lavoro]=(tot[r.lavoro]||0)+r.minuti; g+=r.minuti; (gg[r.lavoro]=gg[r.lavoro]||new Set()).add(r.data); });
-      if(m){
-        const gm=giorniMese(m, righe); let tA=0, tR=0, nL=0;
-        gm.forEach(x=>{ tA+=x.a; tR+=x.v; if(x.v) nL++; });
-        testo('Ore giornaliere (arrotondate alla mezz\'ora)', M, y-12, 13, true); y-=22;
-        tabella([{t:'Giorno',w:W-300},{t:'Ore registrate',w:100,a:'r',g:true},{t:'Ore arrotondate',w:100,a:'r',b:true},{t:'Decimali',w:100,a:'r'}],
-          gm.map(x=>({v:[dataIt(x.iso), x.v?hm(x.v):'-', x.v?hm(x.a):'-', x.v?dec(x.a):'']})),
-          {totale:['Totale ('+nL+' giorni)', hm(tR), hm(tA), dec(tA)]});
-        y-=24;
-      }
-      if(conTotLavori){
-        if(y<M+90) nuovaPagina();
-        testo('Totale per lavoro', M, y-12, 13, true); y-=22;
-        if(righe.length){
-          tabella([{t:'Lavoro',w:W-270},{t:'Giorni',w:70,a:'r'},{t:'Ore (h,mm)',w:100,a:'r',b:true},{t:'Decimali',w:100,a:'r'}],
-            Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({v:[l,String(gg[l].size),hm(v),dec(v)]})),
-            {totale:['Totale','',hm(g),dec(g)]});
-        } else { testo('Nessuna registrazione in questo periodo.', M, y-10, 10, false, null, true); y-=20; }
-        y-=24;
-      }
-      if(righe.length){
-        if(y<M+90) nuovaPagina();
-        testo('Dettaglio registrazioni', M, y-12, 13, true); y-=22;
-        tabella([{t:'Data',w:88},{t:'Lavoro',w:115},{t:'Orario',w:125,g:true},{t:'Ore',w:50,a:'r',b:true},{t:'Note',w:W-378,g:true}],
-          righe.map(r=>({v:[dataIt(r.data), r.lavoro, r.modo==='orari'?r.inizio+'–'+r.fine+(r.pausa?'  pausa '+r.pausa+'′':''):'', hm(r.minuti), r.note||'']})),
-          {totale:['Totale','','',hm(g),'']});
-      } else if(!conTotLavori){ testo('Nessuna registrazione in questo periodo.', M, y-10, 10, false, null, true); y-=20; }
+      const gm=giorniMese(mm, righe); let tA=0, tR=0, nL=0;
+      gm.forEach(x=>{ tA+=x.a; tR+=x.v; if(x.v) nL++; });
+      testo('Ore giornaliere (arrotondate alla mezz\'ora)', M, y-12, 13, true); y-=22;
+      tabella([{t:'Giorno',w:W-300},{t:'Ore registrate',w:100,a:'r',g:true},{t:'Ore arrotondate',w:100,a:'r',b:true},{t:'Decimali',w:100,a:'r'}],
+        gm.map(x=>({v:[dataIt(x.iso), x.v?hm(x.v):'-', x.v?hm(x.a):'-', x.v?dec(x.a):'']})),
+        {totale:['Totale ('+nL+' giorni)', hm(tR), hm(tA), dec(tA)]});
     }
-
-    if(sep){
-      const L=[...new Set(tutte.map(r=>r.lavoro))].sort((a,b)=>a.localeCompare(b,'it'));
-      if(!L.length) blocco([], 'Registro ore lavorate', true);
-      // riepilogo iniziale, poi una sezione (da pagina nuova) per ogni lavoro
-      else { blocco(tutte, 'Registro ore lavorate - riepilogo', true);
-        L.forEach(l=>blocco(tutte.filter(r=>r.lavoro===l), 'Lavoro: '+l, false)); }
-    } else if(fl) blocco(tutte, 'Lavoro: '+fl, false);
-    else blocco(tutte, 'Registro ore lavorate', true);
+    // il mese scelto, oppure una pagina per ogni mese con registrazioni (tutto il periodo)
+    function blocco(righe, titolo){
+      const mesi=m?[m]:[...new Set(righe.map(r=>r.data.slice(0,7)))].sort();
+      (mesi.length?mesi:[oggi().slice(0,7)]).forEach(mm=>paginaMese(mm, righe, titolo));
+    }
+    const L=sep?[...new Set(tutte.map(r=>r.lavoro))].sort(ordIt):[];
+    if(L.length) L.forEach(l=>blocco(tutte.filter(r=>r.lavoro===l), 'Lavoro: '+l));
+    else blocco(tutte, fl?'Lavoro: '+fl:'Registro ore lavorate');
 
     // piè di pagina
     pagine.forEach((p,i)=>{ ops=p; testo('Pagina '+(i+1)+' di '+pagine.length, PW-M, 22, 8.5, false, 'r', true); testo('Timesheet', M, 22, 8.5, false, null, true); });
@@ -1202,7 +1182,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     try { localStorage.setItem(KEY_SESS, JSON.stringify(sessione)); } catch(e){}
     dati=carica(); anag=caricaAnag(); salvaAnag();
     base=leggiBase(); if(base.uid!==uid){ base={uid, r:{}, m:{}}; salvaBase(); }
-    editId=null; inVolo.clear();
+    editId=null; exScelto=false; inVolo.clear();
     document.body.classList.remove('chiuso');
     render();
     const ultimo=dati[dati.length-1];
