@@ -127,6 +127,9 @@ td.arr{font-weight:700}
 .timbro .live{font-size:1.6rem;font-weight:700;margin:2px 0}
 .badge{font-size:.72rem;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 8px;vertical-align:middle}
 .diff{font-size:.8rem;color:var(--muted);margin-left:4px}
+.versione{color:var(--muted);font-size:.8rem}
+.wrap>.versione{text-align:center;padding:4px 0 12px}
+.side .side-tit .versione{display:block;font-weight:400}
 /* account */
 body.chiuso .side,body.chiuso .menu-btn,body.chiuso .velo,body.chiuso #syncInd,body.chiuso .titolo-vista,body.chiuso [data-vista]{display:none !important}
 body.chiuso #cardAccount{display:block !important}
@@ -148,7 +151,7 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
   <button class="sync-ind" type="button" id="syncInd" title="Account e sincronizzazione">👤</button>
 </div>
 <nav class="side" id="side">
-  <div class="side-tit">Timesheet</div>
+  <div class="side-tit">Timesheet<span class="versione" data-versione></span></div>
   <a href="#home" data-v="home">🏠 Home</a>
   <a href="#inserimento" data-v="inserimento">✏️ Inserimento ore</a>
   <a href="#totali" data-v="totali">📊 Totale per lavoro</a>
@@ -387,9 +390,13 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
     <p class="muted" style="margin-top:0">Sei l'amministratore: solo gli account approvati possono sincronizzare i dati. Ognuno vede soltanto i propri.</p>
     <div id="elencoUtenti"></div>
   </div>
+  <div class="versione" data-versione></div>
 </div>
 
 <script>
+// Versione: aa.mm.gg per la prima modifica del giorno, poi aa.mm.gga, aa.mm.ggb... per le successive dello stesso giorno.
+const VERSIONE='26.12.27';
+document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Versione '+VERSIONE; });
 (function(){
   // le chiavi diventano per account (…​.<uid>) quando si apre la sessione
   let KEY = 'lemieore.v1';
