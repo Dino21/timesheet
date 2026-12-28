@@ -127,6 +127,10 @@ td.arr{font-weight:700}
 .timbro .live{font-size:1.6rem;font-weight:700;margin:2px 0}
 .badge{font-size:.72rem;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 8px;vertical-align:middle}
 .versione{color:var(--muted);font-size:.8rem}
+.avviso{color:var(--danger);font-size:.9rem}
+.giorno{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.giorno>div{flex:1;min-width:150px}
+.giorno.on{background:var(--accent-soft);border-radius:8px;padding:10px 8px}
 .wrap>.versione{text-align:center;padding:4px 0 12px}
 .side .side-tit .versione{display:block;font-weight:400}
 /* account */
@@ -268,9 +272,14 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
     <div class="big" id="preview">8,00 <small>ore</small></div>
     <div class="msg" id="msg"></div>
     <div class="actions">
+      <button class="btn danger hidden" type="button" id="bElimina">Elimina</button>
       <button class="btn hidden" type="button" id="bAnnulla">Annulla modifica</button>
       <button class="btn primary" type="button" id="bSalva">Salva</button>
     </div>
+  </div>
+  <div class="card" data-vista="inserimento">
+    <h2 id="giornoTitolo"></h2>
+    <div id="giornoElenco"></div>
   </div>
 
   <!-- TOTALI -->
@@ -397,7 +406,7 @@ input[type=email],input[type=password]{width:100%;padding:10px 12px;border:1px s
 
 <script>
 // Versione: aa.mm.gg per la prima modifica del giorno, poi aa.mm.gga, aa.mm.ggb... per le successive dello stesso giorno.
-const VERSIONE='26.12.27d';
+const VERSIONE='26.12.28';
 document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Versione '+VERSIONE; });
 (function(){
   // le chiavi diventano per account (…​.<uid>) quando si apre la sessione
@@ -444,14 +453,40 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   function durataOrari(){
     const a=t2m($('fInizio').value), b=t2m($('fFine').value);
     if(a===null||b===null) return null;
-    let d=b-a; if(d<=0) d+=1440; // turno oltre la mezzanotte
-    d-=Number($('fPausa').value)||0;
-    return d;
+    if(b<=a) return null;   // la fine deve venire dopo l'inizio
+    return fineMin(b)-a-(Number($('fPausa').value)||0);
+  }
+
+  // ---------- controlli su inizio, fine e accavallamenti ----------
+  const fineMin = m => m===1439 ? 1440 : m;   // le 23:59 valgono come mezzanotte
+  function piuGiorni(iso,n){ const d=new Date(iso+'T12:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  // minuti [da, a) di una registrazione, contati dalla mezzanotte del giorno rif; null se non ha orari.
+  // Le registrazioni vecchie possono finire il giorno dopo (fine <= inizio).
+  function intervallo(r,rif){
+    const a=t2m(r.inizio), b=t2m(r.fine); if(r.modo!=='orari'||a===null||b===null) return null;
+    const g=Math.round((new Date(r.data+'T12:00')-new Date(rif+'T12:00'))/864e5)*1440;
+    return [g+a, g+(b<=a ? b+1440 : fineMin(b))];
+  }
+  function accavallata(r){
+    const x=intervallo(r,r.data); if(!x) return undefined;
+    return dati.find(o=>{ if(o.id===r.id) return false; const y=intervallo(o,r.data); return y && x[0]<y[1] && y[0]<x[1]; });
+  }
+  const descr = r => dataIt(r.data)+', '+r.inizio+'–'+r.fine+' ('+r.lavoro+')';
+  // motivo per cui gli orari della registrazione non si possono salvare, oppure ''
+  function erroreOrari(r){
+    const a=t2m(r.inizio), b=t2m(r.fine);
+    if(a===null||b===null) return 'Indica inizio e fine.';
+    if(b<=a) return 'La fine deve essere dopo l\'inizio. Se il turno passa la mezzanotte, salva due registrazioni: una fino alle 23:59 e una dalle 00:00 del giorno dopo.';
+    const o=accavallata(r);
+    if(o) return 'Orario non salvato: '+r.inizio+'–'+r.fine+' si accavalla con la registrazione di '+descr(o)+'.';
+    return '';
   }
   function durataCorrente(){ const d=modo==='orari' ? durataOrari() : parseHM($('fOre').value); return d===null ? null : arr30(d); }
   function aggiornaPreview(){
     const d=durataCorrente();
-    $('preview').innerHTML = (d===null||d<0) ? '—' : hm(d)+' <small>ore ('+dec(d)+' decimali)</small>';
+    const a=t2m($('fInizio').value), b=t2m($('fFine').value);
+    if(modo==='orari' && a!==null && b!==null && b<=a) $('preview').innerHTML='— <small class="avviso">la fine deve essere dopo l\'inizio</small>';
+    else $('preview').innerHTML = (d===null||d<0) ? '—' : hm(d)+' <small>ore ('+dec(d)+' decimali)</small>';
   }
 
   // ---------- modalità ----------
@@ -475,7 +510,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     const step=Number(b.dataset.d);
     // arrotonda al quarto d'ora nella direzione del passo
     let n = step>0 ? Math.floor(cur/15)*15+15 : Math.ceil(cur/15)*15-15;
-    inp.value=m2t(n); aggiornaPreview();
+    inp.value=m2t(Math.max(0,Math.min(n,1439))); aggiornaPreview();   // si resta nello stesso giorno
   });
   ['fInizio','fFine','fPausa'].forEach(id=>$(id).addEventListener('input',aggiornaPreview));
   $('pMinus').onclick=()=>{ $('fPausa').value=Math.max(0,(Number($('fPausa').value)||0)-15); aggiornaPreview(); };
@@ -503,29 +538,38 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
     const d=new Date(($('fData').value||oggi())+'T12:00'); d.setDate(d.getDate()+Number(b.dataset.day));
     $('fData').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-    renderTimbro();
+    cambiaGiorno();
   });
+  function cambiaGiorno(){ avvisoT=''; renderTimbro(); renderGiorno(); }
 
   // ---------- salvataggio ----------
   $('bSalva').onclick=()=>{
     const data=$('fData').value, lavoro=$('fLavoro').value.trim();
     if(!data) return mostra('Indica la data.');
     if(!lavoro) return mostra('Scegli il lavoro (puoi aggiungerne in "Lavori").');
+    const id=editId || nuovoId();
+    if(modo==='orari'){
+      const r={id, data, lavoro, modo, inizio:$('fInizio').value, fine:$('fFine').value}, err=erroreOrari(r);
+      if(err) return mostra(err);
+      const t=leggiTimbro();
+      if(t && t.data===data && fineMin(t2m(r.fine))>t2m(t.inizio)) return mostra('Orario non salvato: si accavalla con l\'entrata timbrata alle '+t.inizio+' ('+t.lavoro+'), ancora aperta. Timbra l\'uscita o annulla l\'entrata.');
+    }
     const min=durataCorrente();
-    if(min===null) return mostra(modo==='ore'?'Scrivi le ore nel formato h,mm (es. 7,30).':'Indica inizio e fine.');
+    if(min===null) return mostra('Scrivi le ore nel formato h,mm (es. 7,30).');
     if(min<=0) return mostra('La durata deve essere di almeno 15 minuti.');
-    const rec={ id: editId || (Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
-      data, lavoro, minuti:min, note:$('fNote').value.trim(), modo };
+    const rec={ id, data, lavoro, minuti:min, note:$('fNote').value.trim(), modo };
     if(modo==='orari'){ rec.inizio=$('fInizio').value; rec.fine=$('fFine').value; rec.pausa=Number($('fPausa').value)||0; }
-    if(editId){ dati=dati.map(r=>r.id===editId?rec:r); } else dati.push(rec);
+    if(dati.some(r=>r.id===id)) dati=dati.map(r=>r.id===id?rec:r); else dati.push(rec);
     salvaStore();
     mostra(editId?'Modifica salvata.':'Registrazione salvata: '+hm(min)+' ore su '+lavoro+'.', true);
     fineModifica();
     $('fNote').value='';
     render();
   };
-  function fineModifica(){ editId=null; $('formTitle').textContent='Nuova registrazione'; $('bAnnulla').classList.add('hidden'); $('bSalva').textContent='Salva'; }
-  $('bAnnulla').onclick=()=>{ fineModifica(); mostra(''); if(predefinito()) $('fLavoro').value=predefinito(); };
+  function nuovoId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+  function fineModifica(){ editId=null; $('bElimina').classList.add('hidden'); $('formTitle').textContent='Nuova registrazione'; $('bAnnulla').classList.add('hidden'); $('bSalva').textContent='Salva'; }
+  $('bElimina').onclick=()=>{ if(editId) elimina(editId); };
+  $('bAnnulla').onclick=()=>{ fineModifica(); mostra(''); renderGiorno(); if(predefinito()) $('fLavoro').value=predefinito(); };
 
   function modifica(id){
     const r=dati.find(x=>x.id===id); if(!r) return;
@@ -534,14 +578,31 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     if(r.modo==='orari'){ $('fInizio').value=r.inizio; $('fFine').value=r.fine; $('fPausa').value=r.pausa||0; setModo('orari'); }
     else { setOre(ore(r)); setModo('ore'); }
     $('formTitle').textContent='Modifica registrazione'; $('bSalva').textContent='Salva modifica';
-    $('bAnnulla').classList.remove('hidden');
+    $('bAnnulla').classList.remove('hidden'); $('bElimina').classList.remove('hidden');
+    mostra(''); cambiaGiorno();
     vai('inserimento');
   }
   function elimina(id){
     const r=dati.find(x=>x.id===id); if(!r) return;
-    if(!confirm('Eliminare la registrazione del '+dataIt(r.data)+' ('+r.lavoro+', '+hm(ore(r))+')?')) return;
-    dati=dati.filter(x=>x.id!==id); salvaStore(); render();
+    if(!confirm('Eliminare la registrazione del '+dataIt(r.data)+' ('+r.lavoro+', '+(r.modo==='orari'?r.inizio+'–'+r.fine+', ':'')+hm(ore(r))+')?')) return;
+    dati=dati.filter(x=>x.id!==id); salvaStore();
+    if(editId===id){ fineModifica(); $('fNote').value=''; }
+    mostra('Registrazione eliminata.',true); render();
   }
+  // registrazioni del giorno scelto, sotto il modulo di inserimento
+  function renderGiorno(){
+    const g=$('fData').value, E=$('giornoElenco');
+    $('giornoTitolo').textContent='Già registrato'+(g?' '+dataIt(g):'');
+    const el=dati.filter(r=>r.data===g).sort((a,b)=>(a.inizio||'').localeCompare(b.inizio||''));
+    E.innerHTML=el.length ? el.map(r=>'<div class="giorno'+(r.id===editId?' on':'')+'"><div><b>'+(r.modo==='orari'?r.inizio+'–'+r.fine:hm(ore(r))+' ore')+'</b>'+
+      '<div class="muted">'+esc(r.lavoro)+(r.modo==='orari'?' · '+hm(ore(r))+' ore':'')+(r.pausa?' · pausa '+r.pausa+'′':'')+(r.note?' · '+esc(r.note):'')+'</div>'+avvisoRiga(r)+'</div>'+
+      '<button class="btn sm" type="button" data-ge="'+esc(r.id)+'">Modifica</button><button class="btn sm danger" type="button" data-gx="'+esc(r.id)+'">Elimina</button></div>').join('')
+      : '<p class="muted" style="margin:0">Nessuna registrazione in questo giorno.</p>';
+    E.querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>modifica(b.dataset.ge));
+    E.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>elimina(b.dataset.gx));
+  }
+  // segnala le registrazioni accavallate già presenti (vecchie, importate o arrivate da un altro dispositivo)
+  function avvisoRiga(r){ const o=accavallata(r); return o ? '<div class="avviso">⚠ Si accavalla con '+esc(descr(o))+'</div>' : ''; }
 
   // ---------- render ----------
   const ordIt=(a,b)=>a.localeCompare(b,'it');
@@ -592,13 +653,13 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     const el=righe.filter(r=>!fl||r.lavoro===fl).sort((a,b)=>b.data.localeCompare(a.data)||(b.inizio||'').localeCompare(a.inizio||''));
     $('elenco').innerHTML = el.length ? el.map(r=>
       '<tr><td style="white-space:nowrap">'+dataIt(r.data)+'</td><td>'+esc(r.lavoro)+(r.note?'<div class="muted">'+esc(r.note)+'</div>':'')+'</td>'+
-      '<td class="muted" style="white-space:nowrap">'+(r.modo==='orari'?r.inizio+'–'+r.fine+(r.pausa?' (−'+r.pausa+'′)':''):'—')+'</td>'+
+      '<td class="muted">'+(r.modo==='orari'?r.inizio+'–'+r.fine+(r.pausa?' (−'+r.pausa+'′)':''):'—')+avvisoRiga(r)+'</td>'+
       '<td class="num"><b>'+hm(ore(r))+'</b></td>'+
       '<td class="num"><button class="btn sm" data-e="'+r.id+'">Modifica</button> <button class="btn sm danger" data-x="'+r.id+'">Elimina</button></td></tr>'
     ).join('') : '<tr><td colspan="5" class="muted">Nessuna registrazione.</td></tr>';
     $('elenco').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>modifica(b.dataset.e));
     $('elenco').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>elimina(b.dataset.x));
-    renderMese(); aggiornaHome(); renderTimbro();
+    renderMese(); aggiornaHome(); renderTimbro(); renderGiorno();
   }
   $('fMese').addEventListener('input',render);
   $('fFiltroLavoro').addEventListener('change',render);
@@ -815,6 +876,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
 
   // ---------- timbratura ----------
   let KEY_T = 'lemieore.timbro';
+  var avvisoT = '';   // perché l'ultima timbratura non è stata accettata
   function leggiTimbro(){ if(!sessione) return null; try { return JSON.parse(localStorage.getItem(KEY_T)); } catch(e){ return null; } }
   function adesso(){ const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
   function renderTimbro(){
@@ -826,30 +888,49 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
       : '<div class="stato">Timbratura per <b>'+(data===oggi()?'oggi':dataIt(data))+'</b>'+(lav?' · '+esc(lav):' · <span style="color:var(--danger)">scegli il lavoro</span>')+'</div>'+
         '<div class="bt"><button class="btn verde" type="button" data-tb="entrata"'+(lav?'':' disabled')+'>Timbra entrata</button><button class="btn" type="button" disabled>Timbra uscita</button></div>';
     document.querySelectorAll('[data-timbro]').forEach(el=>{
-      el.innerHTML=html;
+      el.innerHTML=html+(avvisoT?'<div class="avviso" style="margin-top:10px">'+esc(avvisoT)+'</div>':'');
       el.querySelectorAll('[data-tb]').forEach(b=>b.onclick=()=>timbra(b.dataset.tb));
     });
   }
   function timbra(az){
-    const t=leggiTimbro();
+    const t=leggiTimbro(), rifiuta=m=>{ avvisoT=m; renderTimbro(); };
+    avvisoT='';
     if(az==='entrata'){
       const lav=$('fLavoro').value; if(!lav) return mostra('Scegli il lavoro prima di timbrare.');
-      localStorage.setItem(KEY_T, JSON.stringify({data:$('fData').value||oggi(), lavoro:lav, inizio:adesso(), ts:Date.now()}));
+      const data=$('fData').value||oggi(), inizio=adesso(), m=t2m(inizio);
+      const o=dati.find(r=>{ const y=intervallo(r,data); return y && y[0]<=m && m<y[1]; });
+      if(o) return rifiuta('Entrata non timbrata: alle '+inizio+' c\'è già la registrazione di '+descr(o)+'. Correggila o eliminala.');
+      localStorage.setItem(KEY_T, JSON.stringify({data, lavoro:lav, inizio, ts:Date.now()}));
       mostra('Entrata timbrata alle '+adesso()+'.',true);
     } else if(az==='annulla'){
       if(!confirm('Annullare l\'entrata delle '+t.inizio+'?')) return;
       localStorage.removeItem(KEY_T);
     } else if(az==='uscita' && t){
-      const fine=adesso(); let min=t2m(fine)-t2m(t.inizio); if(min<=0) min+=1440; min=arr30(min);
+      const fine=adesso(), a=t2m(t.inizio), b=t2m(fine);
+      // giorni di calendario passati dall'entrata
+      const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+      const gg=t.ts ? Math.round((new Date(oggi()+'T12:00')-new Date(iso(new Date(t.ts))+'T12:00'))/864e5) : (b<a?1:0);
+      if(gg>1 || (gg===1 && b>=a)) return rifiuta('L\'entrata del '+dataIt(t.data)+' alle '+t.inizio+' è aperta da più di 24 ore. Annullala e inserisci gli orari giusti in "Inserimento ore".');
+      const min=arr30(gg*1440+b-a);
+      if(min<=0) return rifiuta('Uscita non timbrata: sono passati meno di 15 minuti dall\'entrata.');
       if(t.ts && Date.now()-t.ts>16*3600e3 && !confirm('L\'entrata è delle '+t.inizio+' del '+dataIt(t.data)+'. Registrare comunque l\'uscita adesso ('+fine+')?')) return;
-      dati.push({ id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), data:t.data, lavoro:t.lavoro, minuti:min, note:'', modo:'orari', inizio:t.inizio, fine, pausa:0 });
+      const parte=(data,inizio,fine,minuti)=>({ id:nuovoId(), data, lavoro:t.lavoro, minuti, note:'', modo:'orari', inizio, fine, pausa:0 });
+      let nuove;
+      if(gg===0) nuove=[parte(t.data,t.inizio,fine,min)];
+      else {   // turno oltre la mezzanotte: una registrazione per giorno, con lo stesso totale di ore
+        const prima=Math.min(arr30(1440-a),min);
+        nuove=[parte(t.data,t.inizio,'23:59',prima), parte(piuGiorni(t.data,1),'00:00',fine,min-prima)].filter(r=>r.minuti>0);
+      }
+      for(const r of nuove){ const o=accavallata(r);
+        if(o) return rifiuta('Uscita non timbrata: '+r.inizio+'–'+r.fine+' si accavalla con la registrazione di '+descr(o)+'. Correggila o eliminala, poi timbra di nuovo l\'uscita.'); }
+      dati.push(...nuove);
       salvaStore(); localStorage.removeItem(KEY_T);
       mostra('Uscita timbrata: '+t.inizio+'–'+fine+', '+hm(min)+' ore su '+t.lavoro+'.',true);
       render();
     }
     renderTimbro(); cambiato();
   }
-  $('fData').addEventListener('change',renderTimbro);
+  $('fData').addEventListener('change',cambiaGiorno);
   $('fLavoro').addEventListener('change',renderTimbro);
   setInterval(()=>{ if(leggiTimbro()) renderTimbro(); },30000);
 
@@ -1199,6 +1280,7 @@ document.querySelectorAll('[data-versione]').forEach(e=>{ e.textContent='Version
     mostraVista(location.hash.slice(1) || 'home');
   }
   function chiudiSessione(){
+    fineModifica(); avvisoT=''; mostra('');
     sessione=null; localStorage.removeItem(KEY_SESS);
     KEY='lemieore.v1'; KEY_L='lemieore.lavori'; KEY_T='lemieore.timbro'; KEY_S='lemieore.sync';
     dati=[]; anag=[]; editId=null; base={uid:null, r:{}, m:{}}; inVolo.clear();
